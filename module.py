@@ -28,19 +28,20 @@ class SIGReg(nn.Module):
         self.register_buffer("weights", weights * window)
 
     def forward(self, proj: torch.Tensor) -> torch.Tensor:
-        # Compute the statistic in fp32 so bf16 training remains numerically valid.
         proj32 = proj.float()
         directions = torch.randn(
             proj32.size(-1), self.num_proj, device=proj.device, dtype=torch.float32
         )
         directions = directions / directions.norm(p=2, dim=0).clamp_min(1e-8)
-        x_t = (proj32 @ directions).unsqueeze(-1) * self.t
-        error = (
-            (x_t.cos().mean(-3) - self.phi).square()
-            + x_t.sin().mean(-3).square()
-        )
-        statistic = (error @ self.weights) * proj32.size(-2)
-        return statistic.mean().to(dtype=proj.dtype)
+        # Autocast can downcast both matrix products even with fp32 inputs.
+        with torch.autocast(device_type=proj.device.type, enabled=False):
+            x_t = (proj32 @ directions).unsqueeze(-1) * self.t
+            error = (
+                (x_t.cos().mean(-3) - self.phi).square()
+                + x_t.sin().mean(-3).square()
+            )
+            statistic = (error @ self.weights.float()) * proj32.size(-2)
+            return statistic.mean().to(dtype=proj.dtype)
 
 
 class FeedForward(nn.Module):

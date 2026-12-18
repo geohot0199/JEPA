@@ -170,17 +170,16 @@ class JEPA(nn.Module):
         action_history: torch.Tensor,
         history_size: int,
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        size = min(history_size, embedding_history.size(1), action_history.size(1))
+        # The actor reads the previous action, but each predictor input z_t
+        # needs the outgoing action a_t, just as in training and rollout().
+        actions = torch.cat([action_history, action[:, None]], dim=1)
+        size = min(history_size, embedding_history.size(1), actions.size(1))
         embedding_context = embedding_history[:, -size:]
-        action_context = action_history[:, -size:].clone()
-        action_context[:, -1] = action
+        action_context = actions[:, -size:]
         prediction = self.predict(
             embedding_context, self.action_encoder(action_context)
         )[:, -1:]
-        return (
-            torch.cat([embedding_history, prediction], dim=1),
-            torch.cat([action_history, action[:, None]], dim=1),
-        )
+        return torch.cat([embedding_history, prediction], dim=1), actions
 
     def _encode_goal(self, info: dict) -> torch.Tensor:
         goal = {key: value for key, value in info.items() if torch.is_tensor(value)}
@@ -270,7 +269,7 @@ class JEPA(nn.Module):
             "terminal_latent_error": float(
                 (embeddings[:, -1] - goal).norm(dim=-1).mean()
             ),
-            "forward_calls": float(horizon),
+            "forward_calls": float(embeddings.size(1) - initial["emb"].size(1)),
             "candidate_sequences": 0.0,
         }
         return torch.stack(plan, dim=1)

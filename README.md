@@ -29,7 +29,7 @@
     <a href="#evaluation">Evaluation</a> &nbsp;&middot;&nbsp;
     <a href="docs/METHOD.md">Method Notes</a> &nbsp;&middot;&nbsp;
     <a href="#results">Results</a> &nbsp;&middot;&nbsp;
-    <a href="README_CN.md">中文</a>
+    
   </p>
 </div>
 

@@ -7,11 +7,6 @@
   <p>End-to-end JEPA world modeling for goal-conditioned robot control without broad action search.</p>
 
   <p>
-    <a href="https://github.com/DavidSunok">Junhan Sun</a><sup>1,4</sup>
-    &nbsp;&middot;&nbsp; Hao Zhao<sup>2,4,&dagger;</sup>
-    &nbsp;&middot;&nbsp; Guofeng Zhang<sup>1,3,&dagger;</sup>
-  </p>
-  <p>
     <sup>1</sup>State Key Laboratory of CAD&amp;CG, Zhejiang University<br>
     <sup>2</sup>Institute for AI Industry Research (AIR), Tsinghua University<br>
     <sup>3</sup>InSpatio &nbsp;&middot;&nbsp; <sup>4</sup>RoboParty Lab<br>
